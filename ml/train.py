@@ -5,6 +5,8 @@ from sklearn.metrics import precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 import numpy as np
+import pickle
+import os
 
 def clean_outliers(df):
     df_clean = df.copy()
@@ -89,9 +91,23 @@ def train():
 
     print("Precision (0.5 threshold):", precision)
     print("Recall (0.5 threshold):", recall)
-    print(X_train.shape)
 
+    return model, scaler, imputer
 
-train()
+# store ml artifacts to avoid retraining and loading data
+def save_artifacts(model, scaler, imputer):
+    with open("models/model.pkl", 'wb') as f:
+        pickle.dump(model,f)
 
+    with open("models/scaler.pkl", 'wb') as f:
+        pickle.dump(scaler, f)
+    
+    with open("models/imputer.pkl", 'wb') as f:
+        pickle.dump(imputer, f)
+    
+    print("Saved to models folder")
+
+if __name__ == "__main__":
+    model, scaler, imputer = train()
+    save_artifacts(model,scaler,imputer)
 
