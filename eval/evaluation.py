@@ -2,6 +2,10 @@ import pandas as pd
 import numpy as np
 import pickle
 import sys
+from ml.optimize import optimize
+from ml.train import clean_outliers, new_features
+from sklearn.model_selection import train_test_split
+
 
 def calc_true_profit(limit, actual_def, util = 0.3, apr = 0.2, lgd= 0.85):
     avg_bal = util*limit
@@ -22,5 +26,30 @@ def baseline(cust_data):
     else:
         limit = income*0.8
     return int(max(500, min(limit,10000)))
+
+def eval():
+    print("Credit Limit Strategy Evaluation")
+    print("-"*70)
+    print("Load Data")
+    df = pd.read_csv("data/GiveMeSomeCredit-training.csv")
+    df = clean_outliers(df)
+    df = new_features(df)
+    X = df[["RevolvingUtilizationOfUnsecuredLines","age","NumberOfTime30-59DaysPastDueNotWorse","DebtRatio", "MonthlyIncome", "NumberOfOpenCreditLinesAndLoans", "NumberOfTimes90DaysLate","NumberRealEstateLoansOrLines", "NumberOfTime60-89DaysPastDueNotWorse", "NumberOfDependents", "TotalTimesPastDue", "HasSeriousPastDue", "HighUtilization"]]
+    y = df["SeriousDlqin2yrs"]
+
+    X_train,X_test,y_train,y_test = train_test_split(X,y,test_size = 0.2, stratify=y,random_state=67)
+    print(f"Test set size: {len(X_test):,} customers")
+    print(f"Default rate: {y_test.mean():.2%}")
+    print("-" *70)
+    print("Load model")
+    model = pickle.load(open('models/model.pkl', 'rb'))
+    scaler = pickle.load(open('models/scaler.pkl', 'rb'))
+    imputer = pickle.load(open('models/imputer.pkl', 'rb'))
+    print("Starting Strategy Evaluation")
+    
+
+
+
+
 
 
