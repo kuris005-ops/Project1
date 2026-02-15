@@ -27,7 +27,7 @@ def baseline(cust_data):
         limit = income*0.8
     return int(max(500, min(limit,10000)))
 
-def eval():
+def eval(sample_size):
     print("Credit Limit Strategy Evaluation")
     print("-"*70)
     print("Load Data")
@@ -41,12 +41,42 @@ def eval():
     print(f"Test set size: {len(X_test):,} customers")
     print(f"Default rate: {y_test.mean():.2%}")
     print("-" *70)
+
     print("Load model")
     model = pickle.load(open('models/model.pkl', 'rb'))
     scaler = pickle.load(open('models/scaler.pkl', 'rb'))
     imputer = pickle.load(open('models/imputer.pkl', 'rb'))
+
     print("Starting Strategy Evaluation")
+    baseline_profits = []
+    optimized_profits = []
+    baseline_limits = []
+    optimized_limits = []
+
+    for i in range(sample_size):
+        if i % 100 ==0:
+            print(f"Processing customer {i}/{sample_size}")
+        cust_data = X_test.iloc[i].to_dict()
+        true_default = y_test.iloc[i]
+
+        util = cust_data.get("RevolvingUtilizationOfUnsecuredLines",0.3)
+        if util < 0.05 or util>1:
+            util = 0.3
+        
+        # Baseline strat
+        baseline_limit = baseline(cust_data)
+        baseline_limits.append(baseline_limit)
+        baseline_profits.append(calc_true_profit(baseline_limit, true_default,util))
+
+        # Our Model Strat
+        result = optimize(cust_data, model,scaler,imputer)
+        optimized_limit = result["recommended_limit"]
+        optimized_limits.append(optimized_limit)
+        optimized_profits.append(calc_true_profit(optimized_limit, true_default, util))
     
+
+
+
 
 
 
