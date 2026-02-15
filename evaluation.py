@@ -1,7 +1,6 @@
 import pandas as pd
 import numpy as np
 import pickle
-import sys
 from ml.optimize import optimize
 from ml.train import clean_outliers, new_features
 from sklearn.model_selection import train_test_split
@@ -18,7 +17,7 @@ def calc_true_profit(limit, actual_def, util = 0.3, apr = 0.2, lgd= 0.85):
 # simple baseline based on debt-income ratio to compare our model to
 def baseline(cust_data):
     income = cust_data.get("MonthlyIncome", 3000)
-    debt_ratio = cust_data.get("DebtRation", 0.3)
+    debt_ratio = cust_data.get("DebtRatio", 0.3)
     if debt_ratio < 0.3:
         limit = income*2.5
     elif debt_ratio <0.5:
@@ -74,12 +73,29 @@ def eval(sample_size):
         optimized_limits.append(optimized_limit)
         optimized_profits.append(calc_true_profit(optimized_limit, true_default, util))
     
+    print("-"*70)
+    print("Results")
+    print("-" * 70)
 
+    baseline_mean =np.mean(baseline_profits)
+    optimized_mean =np.mean(optimized_profits)
+    improvement = ((optimized_mean-baseline_mean)/abs(baseline_mean)) * 100
+    
+    baseline_total =np.sum(baseline_profits)
+    optimized_total =np.sum(optimized_profits)
 
+    print(f"\nBaseline Strategy (Debt-to-Income Rule):")
+    print(f"Average profit per customer: ${baseline_mean:.2f}")
+    print(f"Total profit: ${baseline_total:,.2f}")
+    print(f"Average limit: ${np.mean(baseline_limits):,.0f}")
+    
+    print(f"\nOptimized Strategy (ML + Profit Optimization):")
+    print(f"Average profit per customer: ${optimized_mean:.2f}")
+    print(f"Total profit: ${optimized_total:,.2f}")
+    print(f"Average limit: ${np.mean(optimized_limits):,.0f}")
+    
+    print(f"\nImprovement:")
+    print(f"Per customer: ${optimized_mean - baseline_mean:.2f} ({improvement:+.1f}%)")
+    print(f"Total: ${optimized_total - baseline_total:,.2f}")
 
-
-
-
-
-
-
+eval(1000)

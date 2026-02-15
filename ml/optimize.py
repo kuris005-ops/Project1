@@ -1,6 +1,6 @@
 import pandas as pd_
 import numpy as np
-from train import clean_outliers, new_features
+from ml.train import clean_outliers, new_features
 
 def optimize(cust_feats, model, scaler, imputer, apr = 0.2, lgd = 0.85, horizon=1.0):
     df = pd_.DataFrame([cust_feats])
