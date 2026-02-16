@@ -1,3 +1,4 @@
+import json
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import pickle
@@ -68,6 +69,11 @@ def result(user: User):
         "expected_profit": result["expected_profit"],
         "utilization": result["utilization"]
     }
+
+@app.get("/eval")
+def eval():
+    with open("models/portfolio_results.json", "r") as f:
+        return json.load(f)
 
 # test api endpoint
 @app.get("/health")
