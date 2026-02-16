@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import pickle
 from pydantic import BaseModel, Field
-
+from typing import Optional
 from ml.optimize import optimize
 from evaluation import baseline
 
@@ -13,10 +13,10 @@ class User(BaseModel):
     age: int
     DebtRatio: float
     RevolvingUtilizationOfUnsecuredLines: float
-    MonthlyIncome: int
+    MonthlyIncome: Optional[float] = None
     NumberOfTimes90DaysLate: int
-    NUmberRealEstateLoansOrLines: int
-    NumberofDependents: float
+    NumberRealEstateLoansOrLines: int
+    NumberOfDependents: Optional[float] = None
     NumberOfOpenCreditLinesAndLoans: int
     NumberOfTime30_59DaysPastDueNotWorse: int = Field(alias="NumberOfTime30-59DaysPastDueNotWorse")
     NumberOfTime60_89DaysPastDueNotWorse: int = Field(alias="NumberOfTime60-89DaysPastDueNotWorse")
@@ -40,38 +40,27 @@ with open("models/scaler.pkl", "rb") as f:
 with open("models/imputer.pkl", "rb") as f:
     IMPUTER = pickle.load(f)
 
-REQUIRED_KEYS = [
-    "RevolvingUtilizationOfUnsecuredLines",
-    "age",
-    "NumberOfTime30-59DaysPastDueNotWorse",
-    "DebtRatio",
-    "MonthlyIncome",
-    "NumberOfOpenCreditLinesAndLoans",
-    "NumberOfTimes90DaysLate",
-    "NumberRealEstateLoansOrLines",
-    "NumberOfTime60-89DaysPastDueNotWorse",
-    "NumberOfDependents",]
 
 # result endpoint (provides results for a user based on model)
-@app.get("/result")
+@app.post("/result")
 def result(user: User):
-    customer = user.model_dump()
-    result = optimize(customer, MODEL, SCALER, IMPUTER)
+    customer = user.model_dump(by_alias=True)
+    opt = optimize(customer, MODEL, SCALER, IMPUTER)
     base_limit = baseline(customer)
 
-    pd = float(result["pd"])
+    pd = float(opt["pd"])
 
     return {
         "pd": pd,
-        "decision": result["decision"],
-        "recommended_limit": result["recommended_limit"],
+        "decision": opt["decision"],
+        "recommended_limit": opt["recommended_limit"],
         "baseline_limit": base_limit,
-        "expected_profit": result["expected_profit"],
-        "utilization": result["utilization"]
+        "expected_profit": opt["expected_profit"],
+        "utilization": opt["utilization"]
     }
 
-@app.get("/eval")
-def eval():
+@app.get("/statistics")
+def statistics():
     with open("models/portfolio_results.json", "r") as f:
         return json.load(f)
 
