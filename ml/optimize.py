@@ -34,7 +34,7 @@ def optimize(cust_feats, model, scaler, imputer, apr = 0.2, lgd = 0.85, horizon=
             best_profit = profit
             best_limit = int(limit)
 
-    if best_profit < 100:  
+    if best_profit < 0:  
         return {
         "recommended_limit": 0,
         "decision": "DECLINE",
@@ -64,16 +64,16 @@ def test():
     print("Test 1: Low Risk")
     print("-" * 50)
     low_risk = {
-        'age': 35,
-        'MonthlyIncome': 5000,
-        'RevolvingUtilizationOfUnsecuredLines': 0.4,
+        'age': 50,
+        'MonthlyIncome': 10000,
+        'RevolvingUtilizationOfUnsecuredLines': 0.5,
         'DebtRatio': 0.3,
         'NumberOfTime30-59DaysPastDueNotWorse': 0,
         'NumberOfTimes90DaysLate': 0,
         'NumberOfTime60-89DaysPastDueNotWorse': 0,
         'NumberOfOpenCreditLinesAndLoans': 8,
         'NumberRealEstateLoansOrLines': 1,
-        'NumberOfDependents': 2}
+        'NumberOfDependents': 5}
     
     result = optimize(low_risk, model, scaler, imputer)
     print("Recommended Limit:", result['recommended_limit'])

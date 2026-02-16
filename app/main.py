@@ -57,7 +57,6 @@ def result(user: User):
         "baseline_limit": base_limit,
         "expected_profit": opt["expected_profit"],
         "utilization": opt["utilization"],
-        "profit-curve": opt["profit-curve"]
     }
 
 @app.get("/statistics")
