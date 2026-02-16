@@ -32,7 +32,7 @@ def baseline(cust_data):
         limit = limit * 0.6
     return int(max(500, min(limit,10000)))
 
-def eval(sample_size):
+def eval():
     print("Credit Limit Strategy Evaluation")
     print("-"*70)
     print("Load Data")
@@ -58,9 +58,9 @@ def eval(sample_size):
     baseline_limits = []
     optimized_limits = []
 
-    for i in range(sample_size):
+    for i in range(len(X_test)):
         if i % 100 ==0:
-            print(f"Processing customer {i}/{sample_size}")
+            print(f"Processing customer {i}/{len(X_test)}")
         cust_data = X_test.iloc[i].to_dict()
         true_default = y_test.iloc[i]
 
@@ -83,16 +83,16 @@ def eval(sample_size):
     print("\n🔍 DEBUG INFO:")
 
     # Check default rates by strategy
-    baseline_defaults = [y_test.iloc[i] for i in range(sample_size)]
+    baseline_defaults = [y_test.iloc[i] for i in range(len(X_test))]
     default_rate = sum(baseline_defaults) / len(baseline_defaults)
     print(f"Actual default rate in sample: {default_rate:.2%}")
 
     # Compare limits for defaulters vs non-defaulters
-    defaulters_baseline_limits = [baseline_limits[i] for i in range(sample_size) if y_test.iloc[i] == 1]
-    non_defaulters_baseline_limits = [baseline_limits[i] for i in range(sample_size) if y_test.iloc[i] == 0]
+    defaulters_baseline_limits = [baseline_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 1]
+    non_defaulters_baseline_limits = [baseline_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 0]
 
-    defaulters_optimized_limits = [optimized_limits[i] for i in range(sample_size) if y_test.iloc[i] == 1]
-    non_defaulters_optimized_limits = [optimized_limits[i] for i in range(sample_size) if y_test.iloc[i] == 0]
+    defaulters_optimized_limits = [optimized_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 1]
+    non_defaulters_optimized_limits = [optimized_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 0]
 
     print(f"\nBASELINE:")
     print(f"  Defaulters got avg limit: ${np.mean(defaulters_baseline_limits):,.0f}")
@@ -133,4 +133,20 @@ def eval(sample_size):
     print(f"Per customer: ${optimized_mean - baseline_mean:.2f} ({improvement:+.1f}%)")
     print(f"Total: ${optimized_total - baseline_total:,.2f}")
 
-eval(1000)
+    #calculate Loss Rate
+    total_losses_opt = 0
+    total_exposure_opt = 0
+    for i in range(len(X_test)):
+        if optimized_limits[i] > 0:  
+            util = X_test.iloc[i]["RevolvingUtilizationOfUnsecuredLines"]
+            if util < 0.05 or util > 1:
+                util = 0.3
+            exposure = optimized_limits[i] * util
+            total_exposure_opt += exposure
+            if y_test.iloc[i] == 1:  
+                total_losses_opt += exposure * 0.85  
+
+    loss_rate = (total_losses_opt / total_exposure_opt * 100) if total_exposure_opt > 0 else 0
+    print(f"\nLoss Rate: {loss_rate:.1f}%")
+
+eval()

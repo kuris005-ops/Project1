@@ -21,7 +21,7 @@ def optimize(cust_feats, model, scaler, imputer, apr = 0.2, lgd = 0.85, horizon=
     profit_curve = []
     best_limit = 500
     best_profit = -float('inf')
-    risk_buffer = 4.0
+    risk_buffer = 3.5
     for limit in cand_limits:
         avg_balance = util*limit
         revenue = (1-pd)*(apr*horizon*avg_balance)
@@ -34,7 +34,7 @@ def optimize(cust_feats, model, scaler, imputer, apr = 0.2, lgd = 0.85, horizon=
             best_profit = profit
             best_limit = int(limit)
 
-    if best_profit < 50:  
+    if best_profit < 100:  
         return {
         "recommended_limit": 0,
         "decision": "DECLINE",
