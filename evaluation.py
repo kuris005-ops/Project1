@@ -79,35 +79,6 @@ def eval():
         optimized_limits.append(optimized_limit)
         optimized_profits.append(calc_true_profit(optimized_limit, true_default, util))
     
-    # After the loop, before printing results:
-    print("\n🔍 DEBUG INFO:")
-
-    # Check default rates by strategy
-    baseline_defaults = [y_test.iloc[i] for i in range(len(X_test))]
-    default_rate = sum(baseline_defaults) / len(baseline_defaults)
-    print(f"Actual default rate in sample: {default_rate:.2%}")
-
-    # Compare limits for defaulters vs non-defaulters
-    defaulters_baseline_limits = [baseline_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 1]
-    non_defaulters_baseline_limits = [baseline_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 0]
-
-    defaulters_optimized_limits = [optimized_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 1]
-    non_defaulters_optimized_limits = [optimized_limits[i] for i in range(len(X_test)) if y_test.iloc[i] == 0]
-
-    print(f"\nBASELINE:")
-    print(f"  Defaulters got avg limit: ${np.mean(defaulters_baseline_limits):,.0f}")
-    print(f"  Non-defaulters got avg limit: ${np.mean(non_defaulters_baseline_limits):,.0f}")
-
-    print(f"\nOPTIMIZED:")
-    print(f"  Defaulters got avg limit: ${np.mean(defaulters_optimized_limits):,.0f}")
-    print(f"  Non-defaulters got avg limit: ${np.mean(non_defaulters_optimized_limits):,.0f}")
-
-    print(f"\nKEY INSIGHT:")
-    baseline_diff = np.mean(non_defaulters_baseline_limits) - np.mean(defaulters_baseline_limits)
-    optimized_diff = np.mean(non_defaulters_optimized_limits) - np.mean(defaulters_optimized_limits)
-    print(f"  Baseline separation: ${baseline_diff:,.0f}")
-    print(f"  Optimized separation: ${optimized_diff:,.0f}")
-
     print("-"*70)
     print("Results")
     print("-" * 70)
