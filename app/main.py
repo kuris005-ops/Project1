@@ -54,7 +54,20 @@ REQUIRED_KEYS = [
 # result endpoint (provides results for a user based on model)
 @app.get("/result")
 def result(user: User):
-    return ""
+    customer = user.model_dump()
+    result = optimize(customer, MODEL, SCALER, IMPUTER)
+    base_limit = baseline(customer)
+
+    pd = float(result["pd"])
+
+    return {
+        "pd": pd,
+        "decision": result["decision"],
+        "recommended_limit": result["recommended_limit"],
+        "baseline_limit": base_limit,
+        "expected_profit": result["expected_profit"],
+        "utilization": result["utilization"]
+    }
 
 # test api endpoint
 @app.get("/health")

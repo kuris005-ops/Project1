@@ -4,6 +4,7 @@ import pickle
 from ml.optimize import optimize
 from ml.train import clean_outliers, new_features
 from sklearn.model_selection import train_test_split
+import json
 
 
 def calc_true_profit(limit, actual_def, util = 0.3, apr = 0.2, lgd= 0.85):
@@ -43,8 +44,9 @@ def eval():
     y = df["SeriousDlqin2yrs"]
 
     X_train,X_test,y_train,y_test = train_test_split(X,y,test_size = 0.2, stratify=y,random_state=67)
+    default_rate = y_test.mean()
     print(f"Test set size: {len(X_test):,} customers")
-    print(f"Default rate: {y_test.mean():.2%}")
+    print(f"Default rate: {default_rate}")
     print("-" *70)
 
     print("Load model")
@@ -89,16 +91,18 @@ def eval():
     
     baseline_total =np.sum(baseline_profits)
     optimized_total =np.sum(optimized_profits)
+    baseline_avg_limit = np.mean(baseline_limits)
+    optimized_avg_limit = np.mean(optimized_limits)
 
     print(f"\nBaseline Strategy (Debt-to-Income Rule):")
     print(f"Average profit per customer: ${baseline_mean:.2f}")
     print(f"Total profit: ${baseline_total:,.2f}")
-    print(f"Average limit: ${np.mean(baseline_limits):,.0f}")
+    print(f"Average limit: ${baseline_avg_limit}")
     
     print(f"\nOptimized Strategy (ML + Profit Optimization):")
     print(f"Average profit per customer: ${optimized_mean:.2f}")
     print(f"Total profit: ${optimized_total:,.2f}")
-    print(f"Average limit: ${np.mean(optimized_limits):,.0f}")
+    print(f"Average limit: ${optimized_avg_limit}")
     
     print(f"\nImprovement:")
     print(f"Per customer: ${optimized_mean - baseline_mean:.2f} ({improvement:+.1f}%)")
@@ -120,4 +124,25 @@ def eval():
     loss_rate = (total_losses_opt / total_exposure_opt * 100) if total_exposure_opt > 0 else 0
     print(f"\nLoss Rate: {loss_rate:.1f}%")
 
-eval()
+    results = {
+    "default_rate": default_rate,
+    "baseline": {
+        "avg_profit_per_customer": baseline_mean,
+        "total_profit": baseline_total,
+        "avg_limit": baseline_avg_limit,
+    },
+    "optimized": {
+        "avg_profit_per_customer": optimized_mean,
+        "total_profit": optimized_total,
+        "avg_limit": optimized_avg_limit,
+    },
+    "improvement": {
+        "per_customer": optimized_mean - baseline_mean,
+        "per_customer_pct": improvement,
+        "total": optimized_total - baseline_total,
+    },
+    "loss_rate": loss_rate,}
+
+    with open("models/portfolio_results.json", "w") as f:
+        json.dump(results, f, indent=2)
+#eval()
