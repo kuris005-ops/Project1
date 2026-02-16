@@ -21,31 +21,32 @@ def optimize(cust_feats, model, scaler, imputer, apr = 0.2, lgd = 0.85, horizon=
     profit_curve = []
     best_limit = 500
     best_profit = -float('inf')
+    risk_buffer = 4.0
     for limit in cand_limits:
         avg_balance = util*limit
         revenue = (1-pd)*(apr*horizon*avg_balance)
 
-        loss = pd*(lgd *avg_balance)
+        loss =(pd*risk_buffer)*(lgd *avg_balance)
         profit = revenue-loss
         profit_curve.append({"limit": int(limit), "profit": round(profit,2)})
 
         if profit > best_profit:
             best_profit = profit
             best_limit = int(limit)
-    if pd>0.5:
-        best_limit = min(best_limit,1000)
 
-    if best_profit < 0:
+    if best_profit < 50:  
         return {
-            "recommended_limit": 0,
-            "decision": "DECLINE",
-            "reason": "Expected profit negative at all limits",
-            "expected_profit": round(best_profit, 2),
-            "pd": round(pd, 4),
-            "utilization": round(util, 2),
-            "profit_curve": profit_curve}
+        "recommended_limit": 0,
+        "decision": "DECLINE",
+        "reason": "Expected profit too low",
+        "expected_profit": round(best_profit, 2),
+        "pd": round(pd, 4),
+        "utilization": round(util, 2),
+        "profit_curve": profit_curve}
+
     
     return{"recommended_limit": best_limit,
+           "decision": "APPROVE",
            "expected_profit": round(best_profit,2),
            "pd": round(pd,4),
            "utilization":round(util,2),
