@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <meta charset="UTF-8"/>
+        <title>Credit Limit Optimizer</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="min-h-screen bg-slate-50 p-10">
+        <div class="max-w-5xl mx-auto">
+            <h1 class="text-3xl font-semibold mb-8">
+            Credit Limit Optimizer
+            </h1>
+
+            <div class="grid grid-cols-2 gap-6">
+
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <h2 class="text-lg font-semibold mb-4">Inputs</h2>
+
+                    <div class="grid grid-cols-2 gap-4">
+
+                        <input id="age" type="number"
+                        class="border p-2 rounded"
+                        placeholder="Age" required>
+
+                        <input id="DebtRatio" type="number" step="0.0001"
+                        class="border p-2 rounded"
+                        placeholder="DebtRatio" required>
+
+                        <input id="RevolvingUtilizationOfUnsecuredLines" type="number" step="0.0001"
+                        class="border p-2 rounded col-span-2"
+                        placeholder="Utilization" required>
+
+                        <input id="MonthlyIncome" type="number"
+                        class="border p-2 rounded"
+                        placeholder="MonthlyIncome (optional)" required>
+
+                        <input id="NumberOfDependents" type="number"
+                        class="border p-2 rounded"
+                        placeholder="Dependents (optional)" required>
+
+                        <input id="NumberOfOpenCreditLinesAndLoans" type="number"
+                        class="border p-2 rounded"
+                        placeholder="OpenCreditLines" required>
+
+                        <input id="NumberRealEstateLoansOrLines" type="number"
+                        class="border p-2 rounded"
+                        placeholder="RealEstateLoans" required>
+
+                        <input id="NumberOfTimes90DaysLate" type="number"
+                        class="border p-2 rounded"
+                        placeholder="Times90DaysLate" required>
+
+                        <input id="NumberOfTime30-59DaysPastDueNotWorse" type="number"
+                        class="border p-2 rounded"
+                        placeholder="30-59 Days Late" required>
+
+                        <input id="NumberOfTime60-89DaysPastDueNotWorse" type="number"
+                        class="border p-2 rounded"
+                        placeholder="60-89 Days Late" required>
+
+                    </div>
+                    <button onclick="submitForm()"
+                        class="mt-6 w-full bg-slate-900 text-white px-4 py-2 rounded">
+                        Get Recommendation
+                    </button>
+                    <pre id="output"
+                        class="mt-4 bg-slate-50 p-4 rounded text-sm overflow-auto">No result yet.</pre>
+                </div>
+                <div class="mt-6 bg-white p-6 rounded-2xl shadow">
+                    <h3 class="text-lg font-semibold mb-4">Portfolio Statistics</h3>
+
+                    <pre id="statsOutput"
+                        class="bg-slate-50 p-4 rounded text-sm overflow-auto">
+                        Click Refresh to load statistics.
+                    </pre>
+
+                    <button onclick="loadStats()"
+                        class="mt-4 bg-slate-900 text-white px-4 py-2 rounded">
+                        Refresh Stats
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>

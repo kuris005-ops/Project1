@@ -1,0 +1,19 @@
+{
+  "default_rate": 0.06683333333333333,
+  "baseline": {
+    "avg_profit_per_customer": 256.8397499946542,
+    "total_profit": 7705192.499839626,
+    "avg_limit": 5881.304733333333
+  },
+  "optimized": {
+    "avg_profit_per_customer": 355.87526350256667,
+    "total_profit": 10676257.905077,
+    "avg_limit": 7480.666666666667
+  },
+  "improvement": {
+    "per_customer": 99.03551350791247,
+    "per_customer_pct": 38.55926254015345,
+    "total": 2971065.405237373
+  },
+  "loss_rate": 2.2689733081675696
+}
